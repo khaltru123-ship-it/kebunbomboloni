@@ -243,16 +243,25 @@ addEventListener('load',()=>{const L=$('#load');if(L){setTimeout(()=>{L.style.op
   const isInsideCMS = window.self !== window.top;
 
   function getEditableElements() {
-    const list = [];
-    let idx = 0;
+    const list = []; let idx = 0;
     document.querySelectorAll(TEXT_TAGS).forEach(el => {
       if (el.closest('script, style, dialog, .curtain, #load, #ptr')) return;
       const raw = Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(' ').trim();
       if (!raw || raw.length < 2) return;
       const key = 'txt_' + idx++;
-      el.dataset.cmsKey = key;
-      el.dataset.cmsLabel = raw.slice(0, 28) + (raw.length > 28 ? '…' : '');
+      el.dataset.cmsKey = key; el.dataset.cmsLabel = raw.slice(0, 28) + (raw.length > 28 ? '…' : '');
       list.push({ el, key, label: el.dataset.cmsLabel });
+    });
+    return list;
+  }
+
+  function getEditableImages() {
+    const list = []; let idx = 0;
+    document.querySelectorAll('img').forEach(img => {
+      if (img.closest('#load, #ptr, .curtain')) return;
+      const key = 'img_' + idx++;
+      img.dataset.cmsImgKey = key;
+      list.push({ img, key, label: img.alt ? `Foto: ${img.alt.slice(0, 22)}` : `Foto #${idx}` });
     });
     return list;
   }
@@ -260,35 +269,17 @@ addEventListener('load',()=>{const L=$('#load');if(L){setTimeout(()=>{L.style.op
   try {
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const { data: settings } = await db.from('site_settings').select('*').eq('website_id', WEBSITE_ID).single();
-
     if (settings) {
-      if (settings.hero_title) {
-        const h1 = document.querySelector('#home h1');
-        if (h1) h1.innerHTML = settings.hero_title.replace(/</g, '&lt;').replace(/\n/g, '<br>');
-      }
-      if (settings.hero_subtitle) {
-        const sub = document.querySelector('#home .hc p');
-        if (sub) sub.textContent = settings.hero_subtitle;
-      }
-      if (settings.about_text) {
-        const about = document.querySelector('#about p');
-        if (about) about.textContent = settings.about_text;
-      }
-      if (settings.cta_text) {
-        const cta = document.querySelector('#home .hc .acts a.btn:first-child');
-        if (cta) cta.textContent = settings.cta_text;
-      }
-      if (settings.banner_url) {
-        const heroImg = document.querySelector('#home .stage .big img');
-        if (heroImg) heroImg.src = settings.banner_url;
-      }
+      if (settings.hero_title) { const h1 = document.querySelector('#home h1'); if (h1) h1.innerHTML = settings.hero_title.replace(/</g,'&lt;').replace(/\n/g,'<br>'); }
+      if (settings.hero_subtitle) { const sub = document.querySelector('#home .hc p'); if (sub) sub.textContent = settings.hero_subtitle; }
+      if (settings.about_text) { const about = document.querySelector('#about p'); if (about) about.textContent = settings.about_text; }
+      if (settings.cta_text) { const cta = document.querySelector('#home .hc .acts a.btn:first-child'); if (cta) cta.textContent = settings.cta_text; }
+      if (settings.banner_url) { const heroImg = document.querySelector('#home .stage .big img'); if (heroImg) heroImg.src = settings.banner_url; }
       if (settings.whatsapp) {
         WA_NUM = settings.whatsapp.replace(/[^0-9]/g, '') || WA_NUM;
         document.querySelectorAll('a[href*="wa.me"]').forEach(el => {
           el.href = `https://wa.me/${WA_NUM}`;
-          if (el.textContent.includes('WhatsApp:')) {
-            el.textContent = 'WhatsApp: +' + WA_NUM.replace(/^(62)(\d{3})(\d{4})(\d+)$/, '$1 $2-$3-$4');
-          }
+          if (el.textContent.includes('WhatsApp:')) el.textContent = 'WhatsApp: +' + WA_NUM.replace(/^(62)(\d{3})(\d{4})(\d+)$/, '$1 $2-$3-$4');
         });
         document.querySelectorAll('a[href^="tel:"]').forEach(el => { el.href = `tel:+${WA_NUM}`; });
       }
@@ -302,9 +293,11 @@ addEventListener('load',()=>{const L=$('#load');if(L){setTimeout(()=>{L.style.op
       getEditableElements().forEach(({ el, key }) => {
         if (ct[key] !== undefined && ct[key] !== '') {
           const textNode = Array.from(el.childNodes).find(n => n.nodeType === 3 && n.textContent.trim());
-          if (textNode) textNode.textContent = ct[key];
-          else el.textContent = ct[key];
+          if (textNode) textNode.textContent = ct[key]; else el.textContent = ct[key];
         }
+      });
+      getEditableImages().forEach(({ img, key }) => {
+        if (ct[key]) { img.removeAttribute('srcset'); img.src = ct[key]; img.closest('.sk')?.classList.remove('sk'); }
       });
     }
 
@@ -313,13 +306,7 @@ addEventListener('load',()=>{const L=$('#load');if(L){setTimeout(()=>{L.style.op
       products.slice().reverse().forEach(item => {
         const name = item.nama_produk || 'Produk Baru';
         const msg = `Halo Kebun Bomboloni, saya mau pesan ${name}`;
-        P.unshift({
-          n: name, c: 'i', m: '',
-          _img: item.gambar_url || '',
-          _harga: item.harga || 0,
-          _desc: item.deskripsi || 'Produk terbaru dari Kebun Bomboloni.',
-          u: `https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`
-        });
+        P.unshift({ n: name, c: 'i', m: '', _img: item.gambar_url || '', _harga: item.harga || 0, _desc: item.deskripsi || 'Produk terbaru dari Kebun Bomboloni.', u: `https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}` });
       });
       draw();
     }
@@ -332,6 +319,8 @@ addEventListener('load',()=>{const L=$('#load');if(L){setTimeout(()=>{L.style.op
     .cms-auto { cursor: pointer !important; transition: outline 0.15s, background 0.15s; border-radius: 4px; }
     .cms-auto:hover { outline: 2px dashed rgba(110,54,22,0.55); outline-offset: 2px; }
     .cms-auto[contenteditable="true"] { cursor: text !important; outline: 2px solid #16a34a !important; background: rgba(255,255,255,0.22); }
+    img.cms-img-auto { cursor: pointer !important; transition: outline 0.15s, filter 0.15s; }
+    img.cms-img-auto:hover { outline: 3px dashed #16a34a; outline-offset: 2px; filter: brightness(0.95); }
   `;
   document.head.appendChild(style);
 
@@ -358,6 +347,21 @@ addEventListener('load',()=>{const L=$('#load');if(L){setTimeout(()=>{L.style.op
       if (mode !== 'inline') return;
       window.parent.postMessage({ type: 'CMS_INLINE_UPDATE', field: key, isCustom: true, label, value: el.innerText.trim() }, '*');
     });
+  });
+
+  getEditableImages().forEach(({ img, key, label }) => {
+    img.classList.add('cms-img-auto');
+    img.title = 'Klik untuk ganti foto (Upload / URL)';
+    img.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      window.parent.postMessage({
+        type: 'CMS_FOCUS_FIELD',
+        field: key,
+        isImage: true,
+        label,
+        currentValue: img.currentSrc || img.getAttribute('src') || ''
+      }, '*');
+    }, true);
   });
 
   window.addEventListener('message', (e) => { if (e.data?.type === 'CMS_SET_MODE') applyMode(e.data.mode); });
