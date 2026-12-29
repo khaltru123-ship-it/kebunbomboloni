@@ -74,7 +74,7 @@ footer{padding-bottom:110px}#top{bottom:calc(76px + env(safe-area-inset-bottom,0
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}#load{display:none}}
 
 @media(prefers-color-scheme:light){:root{--bg:#FFF7E8;--alt:#FBEACA;--ink:#3B2314;--line:#ECD8B0;--forest:#6E3616}}
-:root{--serif:Newsreader,Georgia,serif}html{overscroll-behavior-y:contain}body{font-family:Manrope,system-ui,sans-serif}h1,h2,h3{font-weight:400}
+:root{--serif:Newsreader,Georgia,serif}html{overscroll-behavior-y:contain}body{font-family:Manrope,system-ui,sans-serif}h1,h2,h3{letter-spacing:0}
 .btn{border-radius:99px}.bar{background:#4A220C;font:500 12.5px Manrope,sans-serif}section{padding:clamp(64px,8vw,120px) 0}
 .hx{background:#6E3616;color:#FFF4DE;padding:clamp(28px,6vw,80px) 0}.hx .w{display:grid;grid-template-columns:1.25fr 1fr .6fr;gap:28px;align-items:end}.hc{align-self:center}
 .hx h1{font-size:clamp(3rem,6.4vw,6.2rem);line-height:1}.hx p{margin:26px 0 30px;max-width:36ch;color:#F6DFB8}
@@ -135,6 +135,7 @@ dialog{border-radius:20px}.sheet{display:grid;gap:8px;padding:40px 24px 24px}.sh
 <dialog id="dlg" aria-label="Detail"><div class="grab"></div><button class="x" aria-label="Tutup">×</button><div id="body"></div></dialog>
 <script>
 const I={"A": "assets/sansevieria-polybag.webp", "C": "assets/sirih-gading-golden.webp", "D": "assets/sansevieria-deretan.webp", "E": "assets/sirih-gading-neon.webp", "F": "assets/syngonium-pink.webp", "G": "assets/anthurium.webp", "H": "assets/kebun.webp", "L": "assets/logo.webp"},S='https://shopee.co.id/raisyaolshop18',$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+let WA_NUM='62895332831870';
 const C={all:'Semua',i:'Tanaman Indoor',v:'Tanaman dalam Vas',w:'Tanaman Air',a:'Aglaonema',s:'Sirih Gading',b:'Vas & Bejana',p:'Paket Dekorasi',x:'Aksesoris Tanaman'};
 const P=`Set Tanaman Indoor Vas Batu Hias|56859249069|ivpb
 Peace Lily Variegata|57862363870|i
@@ -191,7 +192,7 @@ Vitamin Booster Tanaman 10 ml|51122799406|x
 Vas Kaca Aesthetic, Hydrogel & Batu Hias|50472561290|bx`.split('\n').map(l=>{const[n,id,c,m]=l.split('|');return{n,c,m,u:'https://shopee.co.id/product/584644397/'+id}});
 const desc=p=>p._desc||(p.c.includes('x')?'Perlengkapan untuk merawat dan menata tanaman.':p.c.includes('a')?'Aglaonema untuk aksen warna daun di dalam ruang.':p.c.includes('s')?'Tanaman rambat untuk meja, rak, atau pot gantung.':p.c.includes('w')?'Tanaman dengan media air, tampil bersih tanpa tanah.':p.c.includes('p')?'Rangkaian dekorasi tanaman; isi paket ada di listing.':p.c.includes('b')?'Tanaman yang ditata dalam vas kaca.':'Tanaman hias untuk menyegarkan sudut ruangan.');
 const leaf='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><path d="M24 46V22M24 34C10 32 8 18 10 10c12 2 17 12 14 24zM24 26C24 12 32 5 42 4c1 13-5 22-18 22z"/></svg>';
-const pic=p=>p.m?`<img src="${I[p.m]}" alt="${p.n} — foto dari kebun" loading="lazy"><span class="tag">Foto dari kebun</span>`:`<div class="ph"><div>${leaf}${p.n}</div></div>`;
+const pic=p=>p._img?`<img src="${p._img}" alt="${p.n}" loading="lazy">`:p.m?`<img src="${I[p.m]}" alt="${p.n} — foto dari kebun" loading="lazy"><span class="tag">Foto dari kebun</span>`:`<div class="ph"><div>${leaf}${p.n}</div></div>`;
 const out=(u,t,c='')=>`<a class="${c}" href="${u}" target="_blank" rel="noopener">${t}</a>`;
 $$('[data-i]').forEach(e=>e.src=I[e.dataset.i]);$$('[data-store]').forEach(a=>{a.href=S;a.target='_blank';a.rel='noopener'});$('#yr').textContent=new Date().getFullYear();
 const card=p=>`<article class="card fc"><figure data-p="${P.indexOf(p)}" tabindex="0" role="button" aria-label="Detail ${p.n}">${pic(p)}</figure><h3>${p.n}</h3>${out(p.u,'Lihat di Shopee','btn o')}</article>`;
@@ -210,7 +211,7 @@ $('#jr').innerHTML=J.map((a,i)=>`<button data-j="${i}"><figure><img src="${I[a[0
 const d=$('#dlg'),open=(m,t,h)=>{$('#body').innerHTML=`<div class="md"><figure>${m}</figure><div><h3>${t}</h3>${h}</div></div>`;d.style.transform='';d.showModal()};
 document.addEventListener('click',e=>{if(e.target.closest('a')){if(d.contains(e.target))d.close();return}const c=e.target.closest('[data-c]'),p=e.target.closest('[data-p]'),j=e.target.closest('[data-j]');
 if(c){d.close();cat=c.dataset.c;n=12;$('#q').value='';draw();document.activeElement.blur();if(!c.closest('#chips'))$('#shop').scrollIntoView()}
-if(p){const x=P[p.dataset.p];open(pic(x),x.n,`${x._harga?`<p style="font-weight:700;color:var(--forest)">Rp ${Number(x._harga).toLocaleString('id-ID')}</p>`:''}<p>${desc(x)}</p><p style="color:var(--mute)">${[...x.c].map(k=>C[k]).join(', ')}</p>${out(x.u,'Beli di Shopee','btn')}${out('https://wa.me/62895332831870?text='+encodeURIComponent('Halo Kebun Bomboloni, saya mau tanya soal '+x.n),'Tanya via WhatsApp','btn o')}`)}
+if(p){const x=P[p.dataset.p];open(pic(x),x.n,`${x._harga?`<p style="font-weight:700;color:var(--forest)">Rp ${Number(x._harga).toLocaleString('id-ID')}</p>`:''}<p>${desc(x)}</p><p style="color:var(--mute)">${[...x.c].map(k=>C[k]).join(', ')}</p>${out(x.u,x._harga?'Pesan via WhatsApp':'Beli di Shopee','btn')}${out('https://wa.me/'+WA_NUM+'?text='+encodeURIComponent('Halo Kebun Bomboloni, saya mau tanya soal '+x.n),'Tanya via WhatsApp','btn o')}`)}
 if(j){const a=J[j.dataset.j];open(`<img src="${I[a[0]]}" alt="">`,a[1],a[3].map(s=>`<p>${s}</p>`).join(''))}
 if(e.target==d||e.target.closest('.x'))d.close()});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.p)e.target.click()});
@@ -221,98 +222,175 @@ $('#feat').innerHTML=P.filter(p=>p.m).map(card).join('');
 $$('figure img').forEach(i=>{if(i.complete&&i.naturalWidth)return;const f=i.parentElement;f.classList.add('sk');i.onload=i.onerror=()=>f.classList.remove('sk')});
 const sheet=t=>{$('#body').innerHTML=`<div class="sheet">${t}</div>`;d.style.transform='';d.showModal()};
 $('#flt').onclick=()=>sheet('<h3>Pilih kategori</h3>'+keys.map(btn).join(''));
-$('#fab').onclick=()=>sheet(`<h3>Mau cari apa?</h3>${out(S,'Belanja di Shopee','btn')}<a href="#shop">Cari di katalog</a><a href="#collections">Lihat koleksi</a>${out('https://wa.me/62895332831870','Chat WhatsApp')}`);
+$('#fab').onclick=()=>sheet(`<h3>Mau cari apa?</h3>${out(S,'Belanja di Shopee','btn')}<a href="#shop">Cari di katalog</a><a href="#collections">Lihat koleksi</a>${out('https://wa.me/'+WA_NUM,'Chat WhatsApp')}`);
 const R=$('#ptr');let y1=null,pl=0;
 addEventListener('touchstart',e=>{y1=scrollY<=0&&!d.open?e.touches[0].clientY:null;pl=0},{passive:true});
 addEventListener('touchmove',e=>{if(y1===null)return;pl=Math.max(0,e.touches[0].clientY-y1);R.style.transform=`translate(-50%,${Math.min(pl*.6,76)}px)`;R.textContent=pl>130?'Lepas untuk memuat ulang':'Tarik untuk memuat ulang'},{passive:true});
 addEventListener('touchend',()=>{if(y1!==null&&pl>130)location.reload();else R.style.transform='translate(-50%,0)';y1=null});
 addEventListener('scroll',spy,{passive:true});draw();spy();
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&(e.target.classList.add('in'),io.unobserve(e.target))));$$('.rv').forEach(e=>io.observe(e));
-if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)$$('.tile,.fc').forEach(t=>{t.onmousemove=e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;t.style.setProperty('--x',x*100+'%');t.style.setProperty('--y',y*100+'%');t.style.transform=`perspective(900px) rotateX(${(.5-y)*3}deg) rotateY(${(x-.5)*3}deg)`};t.onmouseleave=()=>t.style.transform=''});
-let seen;try{seen=sessionStorage.kb;sessionStorage.kb=1}catch(e){}
-const L=$('#load');if(seen){L.remove()}else{setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),500)},1500)}
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)$$('.tile,.fc').forEach(t=>{t.onmousemove=e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;t.style.setProperty('--x',x*100+'%');t.style.setProperty('--y',y*100+'%');t.style.transform=`perspective(700px) rotateX(${(.5-y)*6}deg) rotateY(${(x-.5)*6}deg)`};t.onmouseleave=()=>t.style.transform=''});
+addEventListener('load',()=>{const L=$('#load');if(L){setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),500)},1100)}});
 </script>
+
+<!-- 1. INTEGRASI SUPABASE CMS (Kebun Bomboloni) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  (async function syncKebunBomboloni() {
-    const WEBSITE_ID = 'kebun-bomboloni';
-    const sb = supabase.createClient(
-      'https://eruvhqoxgwfmzpolason.supabase.co',
-      'sb_publishable_dUoWlHMU2KXJSNJd_KY1jA_mB-CrIOv'
-    );
+(async function syncKebunCMS() {
+  const SUPABASE_URL = 'https://eruvhqoxgwfmzpolason.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_dUoWlHMU2KXJSNJd_KY1jA_mB-CrIOv';
+  const WEBSITE_ID = 'kebun-bomboloni';
 
-    // 1. Sinkronisasi teks, warna tema, banner & WhatsApp dari site_settings
-    const { data: s } = await sb
+  try {
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const { data: settings } = await db
       .from('site_settings')
       .select('*')
       .eq('website_id', WEBSITE_ID)
       .single();
 
-    if (s) {
-      const heroTitle = document.querySelector('.hx h1');
-      if (heroTitle && s.hero_title) heroTitle.textContent = s.hero_title;
-
-      const heroSub = document.querySelector('.hx .hc p');
-      if (heroSub && s.hero_subtitle) heroSub.textContent = s.hero_subtitle;
-
-      const aboutText = document.querySelector('#about p');
-      if (aboutText && s.about_text) aboutText.textContent = s.about_text;
-
-      const heroCta = document.querySelector('.hx .acts .btn:not(.o)');
-      if (heroCta && s.cta_text) heroCta.textContent = s.cta_text;
-
-      if (s.banner_url) {
-        const heroImg = document.querySelector('.stage .orb.big img');
-        if (heroImg) heroImg.src = s.banner_url;
+    if (settings) {
+      if (settings.hero_title) {
+        const h1 = document.querySelector('#home h1');
+        if (h1) h1.innerHTML = settings.hero_title.replace(/</g, '&lt;').replace(/\n/g, '<br>');
       }
-
-      if (s.primary_color) {
-        document.documentElement.style.setProperty('--forest', s.primary_color);
-        document.querySelectorAll('.hx .btn:not(.o), .bar, .end').forEach(el => {
-          el.style.backgroundColor = s.primary_color;
-          el.style.borderColor = s.primary_color;
+      if (settings.hero_subtitle) {
+        const sub = document.querySelector('#home .hc p');
+        if (sub) sub.textContent = settings.hero_subtitle;
+      }
+      if (settings.about_text) {
+        const about = document.querySelector('#about p');
+        if (about) about.textContent = settings.about_text;
+      }
+      if (settings.cta_text) {
+        const cta = document.querySelector('#home .hc .acts a.btn:first-child');
+        if (cta) cta.textContent = settings.cta_text;
+      }
+      if (settings.banner_url) {
+        const heroImg = document.querySelector('#home .stage .big img');
+        if (heroImg) heroImg.src = settings.banner_url;
+      }
+      if (settings.whatsapp) {
+        WA_NUM = settings.whatsapp.replace(/[^0-9]/g, '') || WA_NUM;
+        document.querySelectorAll('a[href*="wa.me"]').forEach(el => {
+          el.href = `https://wa.me/${WA_NUM}`;
+          if (el.textContent.includes('WhatsApp:')) {
+            el.textContent = 'WhatsApp: +' + WA_NUM.replace(/^(62)(\d{3})(\d{4})(\d+)$/, '$1 $2-$3-$4');
+          }
+        });
+        document.querySelectorAll('a[href^="tel:"]').forEach(el => {
+          el.href = `tel:+${WA_NUM}`;
         });
       }
-
-      if (s.whatsapp) {
-        const waNum = s.whatsapp.replace(/\D/g, '');
-        document.querySelectorAll('a[href*="wa.me/"]').forEach(a => {
-          a.href = 'https://wa.me/' + waNum;
-        });
+      if (settings.primary_color) {
+        const style = document.createElement('style');
+        style.textContent = `
+          :root { --forest: ${settings.primary_color} !important; }
+          .hx .btn:not(.o), .bar, .end { background-color: ${settings.primary_color} !important; border-color: ${settings.primary_color} !important; }
+        `;
+        document.head.appendChild(style);
       }
     }
 
-    // 2. Sinkronisasi produk baru/editan dari dashboard admin (tabel products)
-    const { data: items } = await sb
+    const { data: products } = await db
       .from('products')
       .select('*')
       .eq('website_id', WEBSITE_ID)
       .order('updated_at', { ascending: false });
 
-    if (items && items.length > 0 && typeof P !== 'undefined' && Array.isArray(P)) {
-      items.forEach((item, idx) => {
-        const imgKey = 'cms_img_' + idx;
-        if (item.gambar_url && typeof I !== 'undefined') {
-          I[imgKey] = item.gambar_url;
-        }
+    if (products && products.length > 0) {
+      products.slice().reverse().forEach(item => {
+        const name = item.nama_produk || 'Produk Baru';
+        const msg = `Halo Kebun Bomboloni, saya mau pesan ${name}`;
         P.unshift({
-          n: item.nama_produk,
+          n: name,
           c: 'i',
-          m: item.gambar_url ? imgKey : undefined,
-          u: s?.whatsapp
-            ? 'https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent('Halo Kebun Bomboloni, saya mau pesan ' + item.nama_produk + ' (Rp ' + Number(item.harga).toLocaleString('id-ID') + ')')
-            : 'https://shopee.co.id/raisyaolshop18',
-          _desc: item.deskripsi || '',
-          _harga: item.harga
+          m: '',
+          _img: item.gambar_url || '',
+          _harga: item.harga || 0,
+          _desc: item.deskripsi || 'Produk terbaru dari Kebun Bomboloni.',
+          u: `https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`
         });
       });
-
-      if (typeof draw === 'function') draw();
-      const featEl = document.querySelector('#feat');
-      if (featEl && typeof card === 'function') {
-        featEl.innerHTML = P.filter(p => p.m).map(card).join('');
-      }
+      draw();
     }
-  })();
+  } catch (err) {
+    console.warn('CMS sync skipped:', err);
+  }
+})();
+</script>
+
+<!-- 2. PREVIEW BRIDGE (Click-to-Focus & Ketik Langsung - hanya aktif di iframe Admin Panel) -->
+<script>
+(function enableCMSPreviewBridge() {
+  if (window.self === window.top) return;
+
+  const targets = [
+    ['#home h1', 'hero_title', true],
+    ['#home .hc p', 'hero_subtitle', false],
+    ['#about p', 'about_text', false],
+    ['#home .hc .acts a.btn:first-child', 'cta_text', false],
+    ['#home .stage .big img', 'banner_url', false]
+  ];
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .cms-editable { cursor: pointer !important; outline: 2px dashed rgba(110,54,22,0.45); outline-offset: 4px; border-radius: 6px; transition: outline-color 0.2s, background 0.2s; }
+    .cms-editable:hover { outline-color: #6E3616; }
+    .cms-editable[contenteditable="true"] { cursor: text !important; outline: 2px solid #16a34a !important; background: rgba(255,255,255,0.35); }
+  `;
+  document.head.appendChild(style);
+
+  let mode = 'focus';
+
+  function applyMode(newMode) {
+    mode = newMode;
+    targets.forEach(([selector]) => {
+      const el = document.querySelector(selector);
+      if (!el) return;
+      el.classList.add('cms-editable');
+      const isText = el.tagName !== 'IMG';
+      if (mode === 'inline' && isText) {
+        el.setAttribute('contenteditable', 'true');
+        el.title = 'Ketik langsung di sini';
+      } else {
+        el.removeAttribute('contenteditable');
+        el.title = 'Klik untuk edit di Admin Panel';
+      }
+    });
+  }
+
+  targets.forEach(([selector, field, multiline]) => {
+    const el = document.querySelector(selector);
+    if (!el) return;
+    el.classList.add('cms-editable');
+
+    el.addEventListener('click', (e) => {
+      if (mode === 'focus' || el.tagName === 'IMG') {
+        e.preventDefault();
+        e.stopPropagation();
+        window.parent.postMessage({ type: 'CMS_FOCUS_FIELD', field }, '*');
+      } else if (el.tagName === 'A') {
+        e.preventDefault();
+      }
+    }, true);
+
+    if (el.tagName !== 'IMG') {
+      el.addEventListener('input', () => {
+        if (mode !== 'inline') return;
+        const val = multiline ? el.innerText.trim() : el.textContent.replace(/\s+/g, ' ').trim();
+        window.parent.postMessage({ type: 'CMS_INLINE_UPDATE', field, value: val }, '*');
+      });
+    }
+  });
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'CMS_SET_MODE') applyMode(e.data.mode);
+  });
+
+  applyMode('focus');
+  window.parent.postMessage({ type: 'CMS_READY' }, '*');
+})();
 </script>
 </body></html>
