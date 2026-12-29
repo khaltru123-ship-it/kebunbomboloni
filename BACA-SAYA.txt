@@ -1,0 +1,6 @@
+Website Kebun Bomboloni
+
+Membuka: ekstrak ZIP dulu, lalu klik dua kali index.html (font perlu internet).
+Online: unggah index.html dan folder assets bersama-sama ke hosting (misalnya Netlify, Vercel, atau cPanel).
+Ganti foto: timpa file di folder assets dengan nama yang sama.
+Ubah produk: edit daftar "const P" di index.html (Nama|ID produk|kode kategori|kode foto).
