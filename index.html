@@ -326,17 +326,25 @@ addEventListener('load',()=>{const L=$('#load');if(L){setTimeout(()=>{L.style.op
 
   let mode = 'focus';
   const items = getEditableElements();
+  const images = getEditableImages();
+
   function applyMode(newMode) {
     mode = newMode;
+    const isTest = mode === 'test';
     items.forEach(({ el }) => {
-      el.classList.add('cms-auto');
+      el.classList.toggle('cms-auto', !isTest);
       if (mode === 'inline') { el.setAttribute('contenteditable', 'true'); el.title = 'Ketik langsung di sini'; }
-      else { el.removeAttribute('contenteditable'); el.title = 'Klik untuk edit di Admin Panel'; }
+      else { el.removeAttribute('contenteditable'); el.title = isTest ? '' : 'Klik untuk edit di Admin Panel'; }
+    });
+    images.forEach(({ img }) => {
+      img.classList.toggle('cms-img-auto', !isTest);
+      img.title = isTest ? '' : 'Klik untuk ganti foto (Upload / URL)';
     });
   }
 
   items.forEach(({ el, key, label }) => {
     el.addEventListener('click', (e) => {
+      if (mode === 'test') return; // mode test: klik berjalan normal seperti website biasa
       if (mode === 'focus') {
         e.preventDefault(); e.stopPropagation();
         const currentVal = Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(' ').trim() || el.innerText.trim();
@@ -349,10 +357,9 @@ addEventListener('load',()=>{const L=$('#load');if(L){setTimeout(()=>{L.style.op
     });
   });
 
-  getEditableImages().forEach(({ img, key, label }) => {
-    img.classList.add('cms-img-auto');
-    img.title = 'Klik untuk ganti foto (Upload / URL)';
+  images.forEach(({ img, key, label }) => {
     img.addEventListener('click', (e) => {
+      if (mode === 'test') return; // mode test: klik gambar/kartu berjalan normal
       e.preventDefault(); e.stopPropagation();
       window.parent.postMessage({
         type: 'CMS_FOCUS_FIELD',
