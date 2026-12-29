@@ -189,13 +189,13 @@ Tanaman Zodiak|44812392427|i
 Tanaman Indoor Premium|45811453571|i
 Vitamin Booster Tanaman 10 ml|51122799406|x
 Vas Kaca Aesthetic, Hydrogel & Batu Hias|50472561290|bx`.split('\n').map(l=>{const[n,id,c,m]=l.split('|');return{n,c,m,u:'https://shopee.co.id/product/584644397/'+id}});
-const desc=p=>p.c.includes('x')?'Perlengkapan untuk merawat dan menata tanaman.':p.c.includes('a')?'Aglaonema untuk aksen warna daun di dalam ruang.':p.c.includes('s')?'Tanaman rambat untuk meja, rak, atau pot gantung.':p.c.includes('w')?'Tanaman dengan media air, tampil bersih tanpa tanah.':p.c.includes('p')?'Rangkaian dekorasi tanaman; isi paket ada di listing.':p.c.includes('b')?'Tanaman yang ditata dalam vas kaca.':'Tanaman hias untuk menyegarkan sudut ruangan.';
+const desc=p=>p._desc||(p.c.includes('x')?'Perlengkapan untuk merawat dan menata tanaman.':p.c.includes('a')?'Aglaonema untuk aksen warna daun di dalam ruang.':p.c.includes('s')?'Tanaman rambat untuk meja, rak, atau pot gantung.':p.c.includes('w')?'Tanaman dengan media air, tampil bersih tanpa tanah.':p.c.includes('p')?'Rangkaian dekorasi tanaman; isi paket ada di listing.':p.c.includes('b')?'Tanaman yang ditata dalam vas kaca.':'Tanaman hias untuk menyegarkan sudut ruangan.');
 const leaf='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><path d="M24 46V22M24 34C10 32 8 18 10 10c12 2 17 12 14 24zM24 26C24 12 32 5 42 4c1 13-5 22-18 22z"/></svg>';
 const pic=p=>p.m?`<img src="${I[p.m]}" alt="${p.n} — foto dari kebun" loading="lazy"><span class="tag">Foto dari kebun</span>`:`<div class="ph"><div>${leaf}${p.n}</div></div>`;
 const out=(u,t,c='')=>`<a class="${c}" href="${u}" target="_blank" rel="noopener">${t}</a>`;
 $$('[data-i]').forEach(e=>e.src=I[e.dataset.i]);$$('[data-store]').forEach(a=>{a.href=S;a.target='_blank';a.rel='noopener'});$('#yr').textContent=new Date().getFullYear();
 const card=p=>`<article class="card fc"><figure data-p="${P.indexOf(p)}" tabindex="0" role="button" aria-label="Detail ${p.n}">${pic(p)}</figure><h3>${p.n}</h3>${out(p.u,'Lihat di Shopee','btn o')}</article>`;
-const row=p=>`<article class="row" data-p="${P.indexOf(p)}" tabindex="0" role="button"><div><h3>${p.n}</h3><p>${C[p.c[0]]}</p></div>${out(p.u,'Shopee','pill')}</article>`;
+const row=p=>`<article class="row" data-p="${P.indexOf(p)}" tabindex="0" role="button"><div><h3>${p.n}</h3><p>${p._harga?'Rp '+Number(p._harga).toLocaleString('id-ID')+' · ':''}${C[p.c[0]]}</p></div>${out(p.u,p._harga?'Pesan':'Shopee','pill')}</article>`;
 let cat='all',n=12;
 const list=()=>{const q=$('#q').value.trim().toLowerCase();return P.filter(p=>(cat=='all'||p.c.includes(cat))&&p.n.toLowerCase().includes(q))};
 function draw(){const l=list();$('#count').textContent=l.length+' produk';
@@ -210,7 +210,7 @@ $('#jr').innerHTML=J.map((a,i)=>`<button data-j="${i}"><figure><img src="${I[a[0
 const d=$('#dlg'),open=(m,t,h)=>{$('#body').innerHTML=`<div class="md"><figure>${m}</figure><div><h3>${t}</h3>${h}</div></div>`;d.style.transform='';d.showModal()};
 document.addEventListener('click',e=>{if(e.target.closest('a')){if(d.contains(e.target))d.close();return}const c=e.target.closest('[data-c]'),p=e.target.closest('[data-p]'),j=e.target.closest('[data-j]');
 if(c){d.close();cat=c.dataset.c;n=12;$('#q').value='';draw();document.activeElement.blur();if(!c.closest('#chips'))$('#shop').scrollIntoView()}
-if(p){const x=P[p.dataset.p];open(pic(x),x.n,`<p>${desc(x)}</p><p style="color:var(--mute)">${[...x.c].map(k=>C[k]).join(', ')}</p>${out(x.u,'Beli di Shopee','btn')}${out('https://wa.me/62895332831870?text='+encodeURIComponent('Halo Kebun Bomboloni, saya mau tanya soal '+x.n),'Tanya via WhatsApp','btn o')}`)}
+if(p){const x=P[p.dataset.p];open(pic(x),x.n,`${x._harga?`<p style="font-weight:700;color:var(--forest)">Rp ${Number(x._harga).toLocaleString('id-ID')}</p>`:''}<p>${desc(x)}</p><p style="color:var(--mute)">${[...x.c].map(k=>C[k]).join(', ')}</p>${out(x.u,'Beli di Shopee','btn')}${out('https://wa.me/62895332831870?text='+encodeURIComponent('Halo Kebun Bomboloni, saya mau tanya soal '+x.n),'Tanya via WhatsApp','btn o')}`)}
 if(j){const a=J[j.dataset.j];open(`<img src="${I[a[0]]}" alt="">`,a[1],a[3].map(s=>`<p>${s}</p>`).join(''))}
 if(e.target==d||e.target.closest('.x'))d.close()});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.p)e.target.click()});
@@ -230,5 +230,89 @@ addEventListener('scroll',spy,{passive:true});draw();spy();
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&(e.target.classList.add('in'),io.unobserve(e.target))));$$('.rv').forEach(e=>io.observe(e));
 if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)$$('.tile,.fc').forEach(t=>{t.onmousemove=e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;t.style.setProperty('--x',x*100+'%');t.style.setProperty('--y',y*100+'%');t.style.transform=`perspective(900px) rotateX(${(.5-y)*3}deg) rotateY(${(x-.5)*3}deg)`};t.onmouseleave=()=>t.style.transform=''});
 let seen;try{seen=sessionStorage.kb;sessionStorage.kb=1}catch(e){}
-const L=$('#load');seen?L.remove():setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),500)},1600);
-</script></body></html>
+const L=$('#load');if(seen){L.remove()}else{setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),500)},1500)}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  (async function syncKebunBomboloni() {
+    const WEBSITE_ID = 'kebun-bomboloni';
+    const sb = supabase.createClient(
+      'https://eruvhqoxgwfmzpolason.supabase.co',
+      'sb_publishable_dUoWlHMU2KXJSNJd_KY1jA_mB-CrIOv'
+    );
+
+    // 1. Sinkronisasi teks, warna tema, banner & WhatsApp dari site_settings
+    const { data: s } = await sb
+      .from('site_settings')
+      .select('*')
+      .eq('website_id', WEBSITE_ID)
+      .single();
+
+    if (s) {
+      const heroTitle = document.querySelector('.hx h1');
+      if (heroTitle && s.hero_title) heroTitle.textContent = s.hero_title;
+
+      const heroSub = document.querySelector('.hx .hc p');
+      if (heroSub && s.hero_subtitle) heroSub.textContent = s.hero_subtitle;
+
+      const aboutText = document.querySelector('#about p');
+      if (aboutText && s.about_text) aboutText.textContent = s.about_text;
+
+      const heroCta = document.querySelector('.hx .acts .btn:not(.o)');
+      if (heroCta && s.cta_text) heroCta.textContent = s.cta_text;
+
+      if (s.banner_url) {
+        const heroImg = document.querySelector('.stage .orb.big img');
+        if (heroImg) heroImg.src = s.banner_url;
+      }
+
+      if (s.primary_color) {
+        document.documentElement.style.setProperty('--forest', s.primary_color);
+        document.querySelectorAll('.hx .btn:not(.o), .bar, .end').forEach(el => {
+          el.style.backgroundColor = s.primary_color;
+          el.style.borderColor = s.primary_color;
+        });
+      }
+
+      if (s.whatsapp) {
+        const waNum = s.whatsapp.replace(/\D/g, '');
+        document.querySelectorAll('a[href*="wa.me/"]').forEach(a => {
+          a.href = 'https://wa.me/' + waNum;
+        });
+      }
+    }
+
+    // 2. Sinkronisasi produk baru/editan dari dashboard admin (tabel products)
+    const { data: items } = await sb
+      .from('products')
+      .select('*')
+      .eq('website_id', WEBSITE_ID)
+      .order('updated_at', { ascending: false });
+
+    if (items && items.length > 0 && typeof P !== 'undefined' && Array.isArray(P)) {
+      items.forEach((item, idx) => {
+        const imgKey = 'cms_img_' + idx;
+        if (item.gambar_url && typeof I !== 'undefined') {
+          I[imgKey] = item.gambar_url;
+        }
+        P.unshift({
+          n: item.nama_produk,
+          c: 'i',
+          m: item.gambar_url ? imgKey : undefined,
+          u: s?.whatsapp
+            ? 'https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent('Halo Kebun Bomboloni, saya mau pesan ' + item.nama_produk + ' (Rp ' + Number(item.harga).toLocaleString('id-ID') + ')')
+            : 'https://shopee.co.id/raisyaolshop18',
+          _desc: item.deskripsi || '',
+          _harga: item.harga
+        });
+      });
+
+      if (typeof draw === 'function') draw();
+      const featEl = document.querySelector('#feat');
+      if (featEl && typeof card === 'function') {
+        featEl.innerHTML = P.filter(p => p.m).map(card).join('');
+      }
+    }
+  })();
+</script>
+</body></html>
